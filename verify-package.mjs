@@ -8,7 +8,8 @@ await checkLinks(root);
 const artifact=join(root,'.artifacts',manifest.name.replace('@','').replaceAll('/','-')+'-'+manifest.version+'.tgz');
 await stat(artifact);
 const listing=execFileSync('tar',['-tzf',artifact],{encoding:'utf8'}).trim().split('\n');
-for(const required of ['package/package.json','package/cordis.patch.yml','package/lib/core.js','package/lib/index.js','package/lib/client.js','package/locale/zh.json','package/locale/en.json','package/icon.svg','package/LICENSE','package/THIRD_PARTY_NOTICES.md','package/VERIFICATION.md'])if(!listing.includes(required))throw Error('Missing packed file: '+required);
+for(const required of ['package/package.json','package/cordis.patch.yml','package/lib/core.js','package/lib/index.js','package/lib/client.js','package/locale/zh.json','package/locale/en.json','package/icon.svg','package/LICENSE','package/THIRD_PARTY_NOTICES.md'])if(!listing.includes(required))throw Error('Missing packed file: '+required);
+if(listing.includes('package/VERIFICATION.md'))throw Error('Verification notes leaked into pack');
 if(listing.some(s=>s.includes('/src/')||s.includes('/test/')))throw Error('Source/test leaked into pack');
 const out=join(root,'.artifacts','portable');await mkdir(out,{recursive:true});execFileSync('tar',['-xzf',artifact,'-C',out]);
 // Materialize the declared runtime dependency as an installer would. Never link back to the source package.
